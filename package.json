@@ -1,0 +1,29 @@
+{
+  "name": "adam-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fetch": "node tools/fetch.mjs",
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview",
+    "check-links": "node tools/check-links.mjs"
+  },
+  "devDependencies": {
+    "@vaam-apps/vitepress-md3": "1.0.2",
+    "github-slugger": "2.0.0",
+    "mermaid": "12.3.0",
+    "vitepress": "1.6.4",
+    "vitepress-mermaid-renderer": "1.2.3",
+    "vitepress-openapi": "0.2.21",
+    "vitepress-plugin-group-icons": "1.8.2",
+    "vitepress-plugin-llms": "1.15.0",
+    "vitepress-plugin-mermaid": "file:stubs/vitepress-plugin-mermaid",
+    "vue": "3.5.42",
+    "yaml": "2.8.1"
+  },
+  "overrides": {
+    "vite": "6.4.6",
+    "esbuild": "0.25.12"
+  }
+}

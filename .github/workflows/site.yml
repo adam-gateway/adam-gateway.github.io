@@ -1,0 +1,109 @@
+name: Site
+
+# Builds the site from main of every product's repository and deploys it to GitHub Pages. Every hour it asks whether one
+# of them has moved since the site that is live was built (/versions.txt), and does nothing if none has.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.compare.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: compare
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          build=true
+          if [ "$EVENT" = schedule ]; then
+            node tools/fetch.mjs --heads > now.txt
+            cat now.txt
+            if curl -fsS "https://adam-gateway.github.io/versions.txt" -o live.txt && cmp -s now.txt live.txt; then build=false; fi
+          fi
+          echo "build=$build" | tee -a "$GITHUB_OUTPUT"
+
+  build:
+    needs: changed
+    if: needs.changed.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      links: ${{ steps.links.outcome }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - name: Install the pinned site dependencies
+        run: npm ci --no-fund --no-audit
+      - name: Fetch every product's documentation
+        run: npm run fetch
+      - name: Build the site
+        run: npm run build
+      # A broken link in one product does not hold back the others' pages: the site is deployed, and the job "links" is red.
+      - name: Check every internal link and fragment of the built site
+        id: links
+        continue-on-error: true
+        run: npm run check-links
+      # The Rust API of adam-rs, under /adam-rs/rust/, with the toolchain its own checks use. Its own checks also fail on
+      # a broken link in a code comment; here that is only a warning.
+      - name: Build the Rust API pages of adam-rs
+        working-directory: sources/adam-rs
+        run: |
+          toolchain=$(sed -nE 's/^ +toolchain: ([0-9.]+)$/\1/p' .github/workflows/docs-site.yml | head -1)
+          rustup toolchain install "$toolchain" --profile minimal
+          cargo "+$toolchain" doc --workspace --lib --no-deps --all-features --locked --exclude '*-testkit' --exclude adam-agent-fixture
+          rm -f target/doc/.lock
+          test -f target/doc/adam/index.html
+          mkdir -p ../../.vitepress/dist/adam-rs/rust
+          cp -r target/doc/. ../../.vitepress/dist/adam-rs/rust/
+      - name: Say what the site was built from, and how large it is
+        run: |
+          node -e 'import("./products.mjs").then(({ PRODUCTS }) => PRODUCTS.forEach((p) => console.log(p.name)))' |
+            while read -r name; do echo "$name $(git -C "sources/$name" rev-parse HEAD)"; done | tee .vitepress/dist/versions.txt
+          size=$(du -sm .vitepress/dist | cut -f1)
+          echo "The site is ${size} MB. GitHub Pages takes 1,000 MB." | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$size" -lt 950
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: .vitepress/dist
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  links:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every internal link and fragment resolves (the list is in the job "build")
+        env:
+          OUTCOME: ${{ needs.build.outputs.links }}
+        run: test "$OUTCOME" = success

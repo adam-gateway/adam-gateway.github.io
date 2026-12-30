@@ -1,0 +1,5 @@
+node_modules/
+sources/
+public/adam-*/
+.vitepress/cache/
+.vitepress/dist/
