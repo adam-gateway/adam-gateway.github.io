@@ -100,8 +100,10 @@ export default defineMd3Config({
       options: {
         // A result names its product: many pages are called "Get started" or "Glossary".
         _render: (src: string, env: { relativePath: string }, md: any) => {
-          const html = md.render(src, env);
-          const product = env.relativePath.split("/")[0];
+          // The index is made from the file's own path, not from the page's.
+          const relativePath = PAGES.get(env.relativePath.replace(/^sources\//, "")) ?? env.relativePath;
+          const html = md.render(src, Object.assign(env, { relativePath }));
+          const product = relativePath.split("/")[0];
           return PRODUCTS.some((p) => p.name === product) ? html.replace(/(<h1[^>]*>)/, `$1${product}: `) : html;
         },
       },
