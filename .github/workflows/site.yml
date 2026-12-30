@@ -1,13 +1,13 @@
 name: Site
 
-# Builds the site from main of every product's repository and deploys it to GitHub Pages. Every hour it asks whether one
+# Builds the site from main of every product's repository and deploys it to GitHub Pages. Every half hour it asks whether one
 # of them has moved since the site that is live was built (/versions.txt), and does nothing if none has.
 on:
   pull_request:
   push:
     branches: [main]
   schedule:
-    - cron: "17 * * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 
 permissions:
