@@ -32,7 +32,7 @@ Before you open a pull request, run `npm run build` and `npm run check-links`.
 
 ## When the site changes
 
-The [Site](.github/workflows/site.yml) workflow runs every hour. It rebuilds the site if a product's `main` has moved
+The [Site](.github/workflows/site.yml) workflow runs every half hour. It rebuilds the site if a product's `main` has moved
 since the last build. To publish at once, run the workflow by hand.
 
 A page keeps the address it had before the sites were combined: `docs/guides/x.md` in adam-rs is `/adam-rs/guides/x`.
