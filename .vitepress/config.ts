@@ -36,7 +36,7 @@ function grouped(product: Product): Item[] {
 const KINDS = [...new Set(PRODUCTS.map((p) => p.kind))];
 const productLinksOf = (kind: string) => PRODUCTS.filter((p) => p.kind === kind).map((p) => ({ text: p.name, link: `/${p.name}/` }));
 const everything: Item[] = [
-  { text: "Adam", items: [{ text: "Overview", link: "/" }, { text: "How the parts fit", link: "/how-the-parts-fit" }] },
+  { text: "Adam", items: [{ text: "Overview", link: "/" }, { text: "How the parts fit", link: "/how-the-parts-fit" }, { text: "Resource use", link: "/resource-use" }] },
   ...KINDS.map((kind) => ({ text: kind, items: productLinksOf(kind) })),
 ];
 

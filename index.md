@@ -40,3 +40,17 @@ features:
     details: Container images with the toolchains already in them.
     link: /adam-images/
 ---
+
+## Five agents, the same work
+
+We gave the same coding tasks to five agents and measured the highest memory, the processor time and the network traffic of each one. These are the means of ten runs for each agent. Lower is better.
+
+| Agent | Memory, MB | CPU, s | Network, KB | Overall |
+|---|--:|--:|--:|--:|
+| Adam | **38** | 1.7 | 104 | **1.4** |
+| Pi | 133 | 1.9 | **78** | 2.0 |
+| Claude Code | 129 | **0.9** | 1,465 | 4.0 |
+| OpenCode | 366 | 8.1 | 87 | 4.7 |
+| Codex | 154 | 2.1 | 2,351 | 6.7 |
+
+Overall compares each agent with the lowest number in each column, where 1.0 is the best possible. Adam ran as a library in a test program, without an app's window, and passed the check of its work in eight of ten runs. The others passed all ten. [How we measured, and the limits](/resource-use).

@@ -8,7 +8,7 @@ repository fetches all of them and builds one site, with one menu and one search
 | You want to | Do this |
 |---|---|
 | Change a page | Follow "Edit this page" on the site, or edit `docs/` in the product's repository |
-| Change the front page or [How the parts fit](how-the-parts-fit.md) | Edit it here |
+| Change the front page, [How the parts fit](how-the-parts-fit.md) or [Resource use](resource-use.md) | Edit it here. The front page repeats the first table of Resource use, so change both |
 | Change the menu of adam-rs, adam-system or adam-platform | Edit `docs/.vitepress/config.ts` in that repository |
 | Change the menu of another product, or add a product | Edit [`products.mjs`](products.mjs) |
 
