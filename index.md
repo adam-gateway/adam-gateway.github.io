@@ -41,16 +41,46 @@ features:
     link: /adam-images/
 ---
 
-## Five agents, the same work
+## Five agents, with and without Another
 
-We gave the same coding tasks to five agents and measured the highest memory, the processor time and the network traffic of each one. These are the means of ten runs for each agent. Lower is better.
+We gave the same work to five coding agents, each with and without Another: short tasks, long tasks and long chats. These are the means of 19 runs for each row. Lower is better.
 
-| Agent | Memory, MB | CPU, s | Network, KB | Overall |
-|---|--:|--:|--:|--:|
-| Adam | **38** | 1.7 | 104 | **1.4** |
-| Pi | 133 | 1.9 | **78** | 2.0 |
-| Claude Code | 129 | **0.9** | 1,465 | 4.0 |
-| OpenCode | 366 | 8.1 | 87 | 4.7 |
-| Codex | 154 | 2.1 | 2,351 | 6.7 |
+**+ Another** means the agent with our plugin, extension or setup, and the gateway that goes with it.
 
-Overall compares each agent with the lowest number in each column, where 1.0 is the best possible. Adam ran as a library in a test program, without an app's window, and passed the check of its work in eight of ten runs. The others passed all ten. [How we measured, and the limits](/resource-use).
+<!-- t:mean -->
+
+| Agent | Memory, MB | CPU, s | Network, KB |
+|---|--:|--:|--:|
+| Adam | **39** | 2.9 | 2,458 |
+| Adam + Another | **39** | 2.9 | 121 |
+| Pi | 112 | 1.6 | 1,947 |
+| Pi + Another | 112 | 1.8 | **88** |
+| OpenCode | 374 | 10.1 | 1,921 |
+| OpenCode + Another | 374 | 9.9 | 100 |
+| Claude Code | 144 | **1.2** | 2,186 |
+| Claude Code + Another | 144 | **1.2** | 2,074 |
+| Codex | 156 | 2.5 | 3,976 |
+| Codex + Another | 155 | 2.4 | 1,943 |
+
+<!-- /t -->
+
+The network depends most on the length of the work. This is the data for one task or one chat of ten messages:
+
+<!-- t:net -->
+
+| Network, KB | Short task | Long task | Long chat |
+|---|--:|--:|--:|
+| Adam | 807 | 2,995 | 3,573 |
+| Adam + Another | 55 | 161 | 148 |
+| Pi | 642 | 2,735 | 2,465 |
+| Pi + Another | **37** | **147** | **79** |
+| OpenCode | 645 | 3,244 | 1,873 |
+| OpenCode + Another | 47 | 159 | 94 |
+| Claude Code | 642 | 2,419 | 3,497 |
+| Claude Code + Another | 715 | 1,811 | 3,698 |
+| Codex | 1,448 | 6,168 | 4,311 |
+| Codex + Another | 587 | 3,024 | 2,217 |
+
+<!-- /t -->
+
+With Another, Adam, Pi and OpenCode send only what is new, and move about 20 times less data. Claude Code and Codex still send the whole conversation with every call. Adam ran as a library in a test program, without an app's window. [Memory and CPU for each kind of work, how we measured, and the limits](/resource-use).
