@@ -116,3 +116,8 @@ body {
 .ds-figures h2 { margin: 0; font: 800 2.2rem/1 var(--ds-display); letter-spacing: -0.02em; color: var(--ds-ink); border: 0; padding: 0; }
 .ds-figures p { margin: 0; font: 400 0.8rem/1.5 var(--ds-mono); color: var(--ds-ink2); }
 .ds-figures img { display: block; width: 100%; height: auto; }
+
+/* On a phone, a table of five short columns fits without scrolling. */
+@media (max-width: 480px) {
+  #app .vp-doc th, #app .vp-doc td { padding-inline: 8px; }
+}
